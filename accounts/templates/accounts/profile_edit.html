@@ -1,31 +1,121 @@
 {% extends "base.html" %}
+{% load static %}
 
 {% block title %} ویرایش پروفایل | فروشگاه آنلاین {% endblock %}
 
 {% block content %}
 
-<h2>ویرایش پروفایل</h2>
+<section class="profile-edit-section">
+    <div class="container">
 
-{% if user.profile_picture %}
-    <p>تصویر فعلی پروفایل</p>
+        <div class="profile-edit-card">
 
-    <img 
-        src="{{ user.profile_picture.url }}" 
-        alt="تصویر پروفایل"
-        width="150"
-    >
-{% endif %}
+            <div class="proflie-edit-header">
+                <h1>ویرایش اطلاعات پروفایل</h1>
+                <p>اطلاعات شخصی خود را در این بخش مدیریت کنید</p>
+            </div>
 
-<form method="POST" enctype="multipart/form-data">
-    {% csrf_token %}
+            <div class="profile-edit-picture">
+                <img 
+                    src="{{ user.profile_picture.url }}" 
+                    alt="تصویر پروفایل"
+                >
+                <span>تصویر فعلی پروفایل</span>
+            </div>
 
-    {{ form.as_p }}
+            <form method="POST" enctype="multipart/form-data" class="profile-edit-form">
+                {% csrf_token %}
 
-    <button type="submit">ذخیره تغییرات</button>
-</form>
+                {% if form.non_field_error %}
+                    <div class="alert alert-danger">
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
 
-<a href="{% url 'accounts:profile' %}">
-    بازگشت به پروفایل
-</a>
+                {% for field in form %}
 
+                    {% if field.name == "profile_picture" %}
+                        <div class="profile-picture-upload">
+
+                            <label class="profile-picture-label">
+                                تصویر پروفایل
+                            </label>
+
+                            <div class="profile-picture-upload-box">
+                                <div class="profile-picture-upload-icon">
+                                    📸
+                                </div>
+
+                                <div class="profile-picture-upload-info">
+                                    <strong>تصویر جدید انتخاب کنید</strong>
+                                    <span>فرمت های مجاز: JPG, PNG, WEBP</span>
+                                </div>
+
+                                <label for="{{ field.id_for_label }}" class="profile-picture-select-button">
+                                    انتخاب تصویر
+                                </label>
+
+                                {{ field }}
+
+                                <span class="profile-picture-filename">
+                                    هنوز تصویری انتخاب نشده است
+                                </span>
+                            </div>
+
+                            {% if user.profile_picture.name != "profile_pictures/default.jpg" %}
+                                <div class="profile-picture-clear">
+                                    {{ form.reset_profile_picture }}
+                                    {{ form.reset_profile_picture.label_tag }}
+                                </div>
+                            {% endif %}
+
+                            {% if field.help_text %}
+                                <small>{{field.help_text}}</small>
+                            {% endif %}
+
+                            {{field.errors}}
+
+                        </div>
+                    
+                    {% elif field.name == "reset_profile_picture" %}
+                        
+                        {# این فیلد قبلا در بخش تصویر نمایش داده شده است #}
+                    
+                    {% else %}
+                        
+                        <div class="profile-edit-field">
+                            {{ field.label_tag }}
+                            {{ field }}
+                            {{ field.errors }}
+
+                            {% if field.help_text %}
+                                <small>{{ field.help_text }}</small>
+                            {% endif %}
+                        </div>
+                        
+                    {% endif %}
+
+                {% endfor %}
+
+                <div class="profile-edit-action">
+                    <button type="submit" class="profile-edit-submit">
+                        ذخیره تغییرات
+                    </button>
+
+                    <a href="{% url 'accounts:profile' %} " class="profile-edit-back">
+                        بازگشت به پروفایل
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'accounts/js/profile_edit.js' %}"></script>
 {% endblock %}

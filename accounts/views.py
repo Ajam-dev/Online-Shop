@@ -1,6 +1,6 @@
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout, update_session_auth_hash
-from accounts.forms import LoginForm, RegisterForm, PasswordChangeForm, EmailVerificationForm, ProfileForm, EmailChangeForm, EmailChangeVerificationForm
+from accounts.forms import LoginForm, RegisterForm, PasswordChangeForm, EmailVerificationForm, ProfileForm, EmailChangeForm, EmailChangeVerificationForm, UnverifiedEmailChangeForm, CustomPasswordChangeForm
 from django.contrib import messages
 from django.views.decorators.http import require_POST
 from django.contrib.auth.decorators import login_required
@@ -31,11 +31,12 @@ def login_view(request):
             if user:
                 if user.is_active:
                     if not user.email_verified:
-                        messages.error(request,"ابتدا ایمیل خود را تایید کنید.")
-                        return redirect("accounts:login")
+                        request.session["pending_email_verification_user_id"] = user.id
+                        messages.error(request,"ایمیل حساب کاربری شما هنوز تایید نشده است. کد تایید را وارد کنید.")
+                        return redirect("accounts:verify_email")
                     login(request, user)
                     messages.success(request, "خوش آمدید")
-                    return redirect("products:product_list")
+                    return redirect("home")
                 messages.error(request,"حساب کاربری شما فعال نیست.")
                 return redirect("accounts:login")
             messages.error(request, "نام کاربری یا رمز عبور اشتباه است")
@@ -74,9 +75,9 @@ def logout_view(request):
 
 @login_required(login_url="accounts:login")
 def password_change_view(request):
-    form = PasswordChangeForm(user=request.user)
+    form = CustomPasswordChangeForm(user=request.user)
     if request.method == "POST":
-        form = PasswordChangeForm(
+        form = CustomPasswordChangeForm(
             user=request.user,
             data=request.POST
         )
@@ -164,7 +165,25 @@ def profile_edit_view(request):
         form = ProfileForm(request.POST, request.FILES, instance=request.user)
         
         if form.is_valid():
-            form.save()
+            
+            old_picture = request.user.profile_picture
+            old_picture_name = old_picture.name
+            
+            if form.cleaned_data.get("reset_profile_picture"):
+                form.instance.profile_picture = "profile_pictures/default.jpg"
+                
+            user = form.save()
+            
+            new_picture_name = user.profile_picture.name
+            
+            if (
+                old_picture_name
+                and old_picture_name != "profile_pictures/default.jpg"
+                and old_picture_name != new_picture_name
+            ):
+                if not MyUser.objects.filter(profile_picture = old_picture_name).exists():
+                    old_picture.storage.delete(old_picture_name)
+            
             messages.success(request,"اطلاعات پروفایل شما با موفقیت بروز رسانی شد.")
             return redirect("accounts:profile")
     else:
@@ -311,3 +330,38 @@ class CustomPasswordResetConfirmView(PasswordResetConfirmView):
             logger.exception("Password reset notificaion email sending failed")
         
         return response
+    
+def change_unverified_email_view(request):
+    user_id = request.session.get("pending_email_verification_user_id")
+    
+    if not user_id:
+        messages.error(request, "درخواست تایید ایمیل معتر نیست")
+        return redirect("accounts:register")
+    
+    user=MyUser.objects.filter(id=user_id, email_verified=False).first()
+    
+    if not user:
+        request.session.pop("pending_email_verification_user_id", None)
+        messages.error(request, "حساب کاربری مورد نظر پیدا نشد.")
+        return redirect("accounts:register")
+    
+    form = UnverifiedEmailChangeForm()
+    
+    if request.method == "POST":
+        form = UnverifiedEmailChangeForm(request.POST)
+        
+        if form.is_valid():
+            new_email = form.cleaned_data["new_email"]
+            user.email = new_email
+            user.save(update_fields=["email"])
+            
+            try:
+                send_email_verification_otp(user)
+                messages.success(request, "ایمیل جدید ثبت شد و کد تایید برای آن ارسال شد")
+                return redirect("accounts:verify_email")
+            
+            except Exception:
+                logger.exception("Unverified email change OTP sending failed")
+                messages.error(request, "ایمیل تغییر کرد اما ارسال کد تایید ناموفق بود. لطفا دوباره درخواست ارسال کد دهید.")
+                
+    return render(request, "accounts/change_unverified_email.html", {"form":form}) 

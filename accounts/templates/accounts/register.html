@@ -5,26 +5,99 @@
 {% endblock %}
 
 {% block content %}
-    <header>
-        <h1>فروشگاه آنلاین</h1>
-    </header>
+<section class="account-section">
+    <div class="container">
 
-    <main>
-        <h2>ایجاد حساب کاربری</h2>
+        <div class="account-card register-card">
 
-        <form action="" method="POST">
-            {% csrf_token %}
+            <div class="account-card-header">
+                <div class="account-icon">📝</div>
 
-            {{ form.as_p }}
+                <h1>ایجاد حساب کاربری</h1>
 
-            <button type="submit">
-                ثبت نام
-            </button>
-        </form>
+                <p>
+                    برای عضویت در فروشگاه اطلاعات خود را وارد کنید
+                </p>
+            </div>
 
-        <p>
-            قبلا ثبت نام کرده اید؟
-            <a href="{% url 'accounts:login' %}">ورود به حساب کاربری</a>
-        </p>
-    </main>
+            <form method="POST" class="account-form">
+                {% csrf_token %}
+
+                <div class="account-form-field">
+                    {{ form.username.label_tag }}
+                    {{ form.username }}
+                    {{ form.username.errors }}
+                </div>
+
+                <div class="account-form-field">
+                    {{ form.email.label_tag }}
+                    {{ form.email }}
+                    {{ form.email.errors }}
+                </div>
+
+                <div class="account-form-field">
+                    {{ form.password.label_tag }}
+
+                    <div class="password-field-wrapper">
+                        {{ form.password }}
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            aria-label="نمایش رمز عبور"
+                            aria-pressed="false"
+                        >
+                            👁
+                        </button>
+                    </div>
+
+                    {% if form.password.help_text %}
+                        <div class="field-help">
+                            {{ form.password.help_text|safe }}
+                        </div>
+                    {% endif %}
+                    {{ form.password.errors }}
+                </div>
+
+                <div class="account-form-field">
+                    {{ form.confirm_password.label_tag }}
+
+                    <div class="password-field-wrapper">
+                        {{ form.confirm_password }}
+
+                        <button
+                            type="button"
+                            class="password-toggle"
+                            aria-label="نمایش رمز عبور"
+                            aria-pressed="false"
+                        >
+                            👁
+                        </button>
+                    </div>
+
+                    {{ form.confirm_password.errors }}
+                </div>
+
+                <button type="submit" class="account-submit-button">
+                    ایجاد حساب کاربری
+                </button>
+            </form>
+
+            <div class="account-card-footer">
+                <span>قبلا ثبت نام کرده اید؟</span>
+
+                <a href="{% url 'accounts:login' %}">
+                    وارد شوید
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}
+
+{% block extra_js %}
+    {% load static %}
+    <script src="{% static 'accounts/js/register.js' %}"></script>
 {% endblock %}

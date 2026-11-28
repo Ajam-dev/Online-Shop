@@ -4,35 +4,117 @@
 
 {% block content %}
 
-<h2>پروفایل کاربری</h2>
+<section class="profile-dashboard-section">
+    <div class="container">
 
-{% if user.profile_picture %}
-    <img 
-        src="{{ user.profile_picture.url }}" 
-        alt="تصویر پروفایل"
-        width="150"
-    >
-{% endif %}
+        <div class="profile-dashboard">
 
-<h3>اطلاعات حساب کاربری</h3>
+            <aside class="profile-sidebar">
 
-<p>نام کاربری: {{user.username}}</p>
-<p>ایمیل: {{user.email}}</p>
+                <div class="profile-sidebar-user">
+                    <img 
+                        src="{{ user.profile_picture.url }}" 
+                        alt="تصویر پروفایل"
+                    >
 
-<p>
-    <a href="{% url 'accounts:email_change' %}">تغییر ایمیل</a>
-</p>
+                    <h3>{{user.username}}</h3>
+                    <p>{{user.email}}</p>
+                </div>
 
-<h3>اطلاعات شخصی</h3>
+                <nav class="profile-sidebar-nav">
+                    
+                    <a href="{% url 'accounts:profile' %}" class="avtive">
+                       👤 پروفایل من 
+                    </a>
 
-<p>نام: {{user.first_name|default:"ثبت نشده"}}</p>
-<p>نام خانوادگی: {{user.last_name|default:"ثبت نشده"}}</p>
-<p>شماره تلفن: {{user.phone_number|default:"ثبت نشده"}}</p>
-<p>تاریخ تولد: {{user.birth_date|default:"ثبت نشده"}}</p>
-<p>جنسیت: {{user.get_gender_display|default:"ثبت نشده"}}</p>
+                    <a href="#">
+                        🛍️ سفارش‌های من
+                    </a>
+                
+                    <a href="#">
+                        📍 آدرس های من
+                    </a>
 
-<a href="{% url 'accounts:profile_edit' %}">
-    ویرایش پروفایل
-</a>
+                    <a href="{% url 'accounts:profile_edit' %}">
+                        ✏️ ویرایش اطلاعات
+                    </a>
+                    
+                    <a href="{% url 'accounts:email_change' %}">
+                       📧 تغییر ایمیل 
+                    </a>
+
+                    <a href="{% url 'accounts:password_change' %}">
+                        🔒 تغییر گذرواژه
+                    </a>
+
+                    <form method="POST" action="{% url 'accounts:logout' %}">
+                        {% csrf_token %}
+                        <button type="submit">
+                            خروج از حساب 
+                        </button>
+                    </form>
+                </nav>
+
+            </aside>
+
+            <div class="profile-dashboard-content">
+                
+                <div class="profile-content-header">
+                    <h1>پروفایل من</h1>
+                    <p>اطلاعات حساب کاربری خود را مشاهده کنید</p>
+                </div>
+
+                <div class="profile-info-card">
+
+                    <h2>اطلاعات حساب کاربری</h2>
+
+                    <div class="profile-info-item">
+                        <span>نام کاربری</span>
+                        <strong>{{user.username}}</strong>
+                    </div>
+
+                    <div class="profile-info-item">
+                        <span>ایمیل</span>
+                        <strong>{{user.email}}</strong>
+                    </div>
+
+                </div>
+
+                <div class="profile-info-card">
+
+                    <h2>اطلاعات شخصی</h2>
+
+                    <div class="profile-info-item">
+                        <span>نام</span>
+                        <strong>{{user.first_name|default:"ثبت نشده"}}</strong>
+                    </div>
+
+                    <div class="profile-info-item">
+                        <span>نام خانوادگی</span>
+                        <strong>{{user.last_name|default:"ثبت نشده"}}</strong>
+                    </div>
+
+                    <div class="profile-info-item">
+                        <span>شماره تلفن</span>
+                        <strong>{{user.phone_number|default:"ثبت نشده"}}</strong>
+                    </div>
+
+                    <div class="profile-info-item">
+                        <span>تاریخ تولد</span>
+                        <strong>{{user.birth_date|default:"ثبت نشده"}}</strong>
+                    </div>
+
+                    <div class="profile-info-item">
+                        <span>جنسیت</span>
+                        <strong>{{user.get_gender_display|default:"ثبت نشده"}}</strong>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+</section>
 
 {% endblock %}

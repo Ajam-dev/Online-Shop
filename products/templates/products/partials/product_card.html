@@ -1,0 +1,64 @@
+<div class="product-card">
+    <a href="{% url 'products:product_detail' product.slug %}"
+    class="product-card-image-wrapper">
+
+        {% with mail_image=product.images.all|first %}
+
+            {% if mail_image %}
+                <img 
+                    src="{{ main_image.image.url }}" 
+                    alt="{{ main_image.alt_text|default:product.name }}"
+                    class="product-card-image"
+                    loading="lazy"
+                >
+            {% else %}
+                <div class="product-card-image-placeholder">
+                    تصویر محصول
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        {% if product.discount_percent > 0 %}
+            <span class="product-card-discount">
+                {{ product.discount_percent }}% تخفیف
+            </span>
+        {% endif %}
+    </a>
+
+    <div class="product-card-body">
+        {% if product.brand %}
+            <span class="product-card-brand">
+                {{ product.brand.name }}
+            </span>
+        {% endif %}
+
+        <h3 class="product-card-title">
+            <a href="{% url 'products:product_detail' product.slug %}">
+                {{ product.name }}
+            </a>
+        </h3>
+
+        
+        {% if  product.is_in_stock %}
+            <div class="product-card-price">
+                {% if product.discount_percent > 0 %}
+                    <span class="product-card-original-price">
+                        {{ product.price|floatformat:0 }} تومان
+                    </span>
+                {% endif %}
+
+                <span class="product-card-final-price">
+                    {{ product.final_price|floatformat:0 }} تومان
+                </span>
+            </div>
+            <span class="product-card-stock available">
+                موجود در انبار
+            </span>
+        {% else %}
+            <span class="product-card-stock unavailable">
+                ناموجود
+            </span>
+        {% endif %}
+
+    </div>
+</div>

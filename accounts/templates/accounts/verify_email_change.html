@@ -3,26 +3,60 @@
 {% block title %} تایید ایمیل جدید | فروشگاه آنلاین {% endblock %}
 
 {% block content %}
+<section class="account-page-section">
+    <div class="account-form-card email-change-card">
+        
+        <div class="account-form-header">
+            <h2>تایید ایمیل جدید</h2>
+            <p>
+                یک کد شش رقمی به ایمیل جدید شما ارسال شده است.
+                کد را وارد کنید تا تغییر ایمیل تکمیل شود.
+            </p>
+        </div>
 
-<h2>تایید ایمیل جدید</h2>
+        <form method="POST" class="account-form">
+            {% csrf_token %}
 
-<p>
-    یک کد شش رقمی به ایمیل زیر ارسال شده است.
-</p>
+            {% if form.non_field_errors %}
+                <div class="alert alert-danger">
+                    {{form.non_field_errors}}
+                </div>
+            {% endif %}
 
-<form method="POST">
-    {% csrf_token %}
+            {% for field in form %}
+                <div class="account-form-field">
+                    {{ field.label_tag }}
+                    {{ field }}
 
-    {{form.as_p}}
+                    {% if field.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+            {% endfor %}
 
-    <button type="submit">تایید و تغییر ایمیل</button>
-</form>
+            <button class="account-form-submit" type="submit">
+                تایید و تغییر ایمیل
+            </button>
+        </form>
 
-<form method="POST" action="{% url 'accounts:resend_email_change_otp' %}">
-    {% csrf_token %}
-    <button type="submit">ارسال مجدد کد تایید</button>
-</form>
+        <div class="email-change-resend">
+            <form method="POST" action="{% url 'accounts:resend_email_change_otp' %}">
+                {% csrf_token %}
 
-<a href="{% url 'accounts:email_change' %}">درخواست تغییر ایمیل جدید</a>
+                <button type="submit" class="email-change-resend-button">
+                    ارسال مجدد کد تایید
+                </button>
+            </form>
+        </div>
 
+        <div class="account-form-footer">
+            <a href="{% url 'accounts:email_change' %}">
+                درخواست تغییر ایمیل جدید
+            </a>
+        </div>
+
+    </div>
+</section>
 {% endblock %}

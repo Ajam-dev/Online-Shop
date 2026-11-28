@@ -3,23 +3,57 @@
 {% block title %}تغییر ایمیل | فروشگاه آنلاین{% endblock %}
 
 {% block content %}
+<section class="account-page-section">
+    <div class="account-form-card email-change-card">
 
-<h2>تغییر ایمیل حساب کاربری</h2>
+        <div class="account-form-header">
+            <h2>تغییر ایمیل حساب کاربری</h2>
+            <p>
+                برای تغییر ایمیل، آدرس ایمیل خود را وارد کنید.
+                یک کد شش رقمی برای تایید به این آدرس ارسال خواهد شد
+            </p>
+        </div>
 
-<p>
-    ایمیل جدید خود را وارد کنید
-    یک کد شش رقمی برای تایید به این آدرس ارسال خواهد شد
-</p>
+        <form method="POST" class="account-form">
+            {% csrf_token %}
 
-<form method="POST">
-    {% csrf_token %}
+            {% if form.non_field_errors %}
+                <div class="alert laert-danger">
+                    {{ form.non_field_errors }}
+                </div>
+            {% endif %}
 
-    {{form.as_p}}
+            {% for field in form %}
+                <div class="account-from-field">
+                    {{ field.label_tag }}
+                    {{ field }}
 
-    <button type="submit">ارسال کد تایید</button>
-</form>
+                    {% if field.errors %}
+                        <div class="text-danger small mt-1">
+                            {{ field.errors }}
+                        </div>
+                    {% endif %}
+                    
+                    {% if field.help_text %}
+                    <small class="text-muted">
+                        {{ field.help_text }}
+                    </small>
+                    {% endif %}
+                </div>
+            {% endfor %}
 
-<a href="{% url 'accounts:profile' %}">بازگشت به پروفایل</a>
+            <button type="submit" class="account-form-submit">
+                ارسال کد تایید
+            </button>
+        </form>
 
+        <div class="account-form-footer">
+            <a href="{% url 'accounts:profile' %}">
+                بازگشت به پروفایل
+            </a>
+        </div>
+
+    </div>
+</section>
 {% endblock %}
 

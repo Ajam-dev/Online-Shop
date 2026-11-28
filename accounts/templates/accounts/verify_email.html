@@ -5,29 +5,52 @@
 {% endblock %}
 
 {% block content %}
-    <h2>تایید ایمیل</h2>
+<section class="account-section">
+    <div class="container">
+        
+        <div class="account-card verification-card">
+            <div class="account-card-header">
+                <div class="account-icon">📧</div>
 
-    <p>
-        کد شش رقمی ارسال شده به ایمیل خود را وارد کنید
-    </p>
+                <h1>تایید ایمیل</h1>
 
-    <form method="post">
-        {% csrf_token %}
+                <p>
+                    کد شش رقمی ارسال شده به ایمیل خود را وارد کنید
+                </p>
+            </div>
 
-        {{form.as_p}}
+            <form method="POST" class="account-form">
+                {% csrf_token %}
 
-        <button type="submit">تایید ایمیل</button>
-    </form>
+                {{form.as_p}}
 
-    <hr>
+                <button type="submit" class="account-submit-button">
+                    تایید ایمیل
+                </button>
+            </form>
+            <div class="verification-resend">
 
-    <h3>دریافت مجدد کد</h3>
-    <form method="POST" action="{% url 'accounts:resend_verification_otp' %}">
-        {% csrf_token %}
+                <p>ایمیل خود را اشتباه وارد کرده اید؟</p>
 
-        <button type="submit">
-            ارسال مجدد کد
-        </button>
-    </form>
-    
+                <a 
+                    href="{% url 'accounts:change_unverified_email' %}"
+                    class="verification-resend-button"
+                >
+                    اصلاح ایمیل                
+                </a>
+
+                <p style="margin-top: 20px;">کد تایید را دریافت نکرده اید؟</p>
+
+                <form action="{% url 'accounts:resend_verification_otp' %}" method="POST">
+                    {% csrf_token %}
+
+                    <button type="submit" class="verification-resend-button">
+                        ارسال مجدد کد
+                    </button>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</section>
 {% endblock %}

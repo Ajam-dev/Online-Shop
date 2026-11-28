@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+
+{% block title %}
+    اصلاح ایمیل | فروشگاه آنلاین
+{% endblock %}
+
+{% block content %}
+<section class="account-section">
+    <div class="container">
+
+        <div class="account-card verification-card change-email-card">
+
+            <div class="account-card-header">
+                <div class="account-icon">📧</div>
+
+                <h1>اصلاح ایمیل</h1>
+                <p>
+                    اگر هنگام ثبت نام ایمیل خود رااشتباه وارد کرده اید،
+                    ایمیل صحیح را در کادر زیر وارد کنید.
+                </p>
+            </div>
+            
+            <form method="POST" class="account-form">
+                {% csrf_token %}
+
+                <div class="account-form-field">
+                    {{form.new_email.label_tag}}
+                    {{form.new_email}}
+                    {{form.new_email.errors}}
+                </div>
+
+                <button style="margin-top: 20px;" type="submit" class="account-submit-button">
+                    ثبت ایمیل جدید
+                </button>
+            </form>
+
+            <div class="account-card-footer">
+                <a href="{% url 'accounts:verify_email' %}">
+                    بازگشت به صفحه تایید ایمیل
+                </a>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+{% endblock %}

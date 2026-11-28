@@ -1,0 +1,216 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}
+    صفحه اصلی | فروشگاه آنلاین
+{% endblock %}
+
+{% block content %}
+
+<section class="hero-section">
+    <div class="container">
+        <div class="row align-items-center">
+
+            <div class="col-12 col-lg-6 hero-content">
+                
+                <span class="hero-badge">
+                    تجربه ای متفاوت از خرید آنلاین
+                </span>
+
+                <h1 class="hero-title">
+                    خریدی آسان،
+                    <span>مطمئن و هوشمند</span>
+                </h1>
+
+                <p class="hero-description">
+                    محصولات مورد نیازت رو با خیال راحت پیدا کن.
+                    تجربه ای ساده، سریع و لذت بخش از خرید آنلاین داشته باش.
+                </p>
+
+                <div class="hero-actions">
+                    <a href="{% url 'products:product_list' %}" class="btn btn-success hero-button">
+                        مشاهده محصولات
+                    </a>
+
+                    <a href="{% url 'products:product_list' %}" class="hero-secondary-link">
+                        شروع خرید
+                        <span>←</span>
+                    </a>
+                </div>
+                
+            </div>
+            
+            <div class="col-12 col-lg-6 hero-image-wrapper">
+                <div class="hero-image-background">
+                    <img 
+                        src="{% static 'images/hero-products.png' %}" 
+                        alt=" مجموعه ای از محصولات متنوع فروشگاه آنلاین"
+                        class="hero-image"
+                    >
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+<section class="popular-categories-section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">دسته بندی های محبوب</h2>
+                <p class="section-description">
+                    محصولات مورد علاقه ات را از دسته بندی های مختلف پیدا کن
+                </p>
+            </div>
+            <a href="{% url 'products:product_list' %}" class="view-all-link">
+                مشاهده همه محصولات
+                <span>←</span>
+            </a>
+        </div>
+
+        <div class="row g-4">
+            {% for category in popular_categories %}
+                <div class="col-6 col-md-4 col-lg-2">
+                    <a href="{% url 'products:product_list' %}?category={{ category.slug }}"
+                    class="category-card">
+
+                        <div class="category-image-wrapper">
+                            {% if category.image %}
+                                <img 
+                                    src="{{ category.image.url }}" 
+                                    alt="{{ category.name }}"
+                                    class="category-image"
+                                    loading="lazy"
+                                >
+                            {% else %}
+                                <div class="category-image-placeholder">
+                                    {{ category.name|first }}
+                                </div>
+                            {% endif %}
+                        </div>
+                        
+                        <h3 class="category-name">
+                            {{ category.name }}
+                        </h3>
+
+                        <span class="category-product-count">
+                            {{ category.product_count }}
+                        </span>
+
+                    </a>
+                </div>
+            {% empty %}
+                <div class="col-12">
+                    <p class="text-center text-muted">
+                        در حال حاضر دسته بندی برای  نمایش وجود ندارد
+                    </p>
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+</section>
+
+<section class="latest-products-section">
+    <div class="container">
+
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">جدیدترین محصولات</h2>
+                <p class="section-description">
+                    تازه‌ترین محصولات فروشگاه را مشاهده کن.
+                </p>
+            </div>
+
+            <a href="{% url 'products:product_list' %}" class="view-all-link">
+                مشاهده همه محصولات
+                <span>←</span>
+            </a>
+        </div>
+
+        <div class="products-carousel">
+
+            <button type="button"
+                    class="carousel-button carousel-prev"
+                    aria-label="محصولات قبلی">
+                ←
+            </button>
+
+            <div class="products-carousel-track">
+
+                {% for product in latest_products %}
+
+                    <div class="product-carousel-item">
+                        {% include "products/partials/product_card.html" with product=product %}
+                    </div>
+
+                {% empty %}
+
+                    <div class="products-empty">
+                        در حال حاضر محصولی برای نمایش وجود ندارد.
+                    </div>
+
+                {% endfor %}
+
+            </div>
+
+            <button type="button"
+                    class="carousel-button carousel-next"
+                    aria-label="محصولات بعدی">
+                →
+            </button>
+
+        </div>
+
+    </div>
+</section>
+
+<section class="special-offers-section">
+    <div class="container">
+        <div class="section-header">
+            <div>
+                <h2 class="section-title">پشینهاد شگفت انگیز</h2>
+                <p class="section-description">
+                    فرصت های ویژه خرید با تخفیف های جذاب
+                </p>
+            </div>
+
+            <a href="{% url 'products:product_list' %}" class="view-all-link">
+                مشاهده همه محصولات
+                <span>←</span>
+            </a>
+        </div>
+
+        <div class="products-carousel">
+            <button type="button"
+                    class="carousel-button carousel-prev"
+                    aria-label="پیشنهاد های قبلی">
+                ←    
+            </button>
+            <div class="products-carousel-track">
+                {% for product in special_offers %}
+                    <div class="product-carousel-item">
+                        {% include "products/partials/product_card.html" with product=product %}
+                    </div>
+                {% empty %}
+                    <div class="products-empty">
+                        در حال حاضر محصولی برای نمایش وجود ندارد
+                    </div>
+                {% endfor %}
+            </div>
+            <button type="button"
+                    class="carousel-button carousel-next"
+                    aria-label="پیشنهاد های بعدی">
+                →
+            </button>
+        </div>
+    </div>
+</section>
+
+
+{% endblock %}
+
+{% block extra_js %}
+    <script src="{% static 'core/js/products-carousel.js' %}" defer></script>
+{% endblock %}

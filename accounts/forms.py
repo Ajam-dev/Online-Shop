@@ -2,16 +2,17 @@ from django import forms
 from accounts.models import MyUser
 from django.core.validators import FileExtensionValidator
 from django.contrib.auth.password_validation import validate_password
-from django.contrib.auth.forms import PasswordChangeForm, PasswordResetForm
+from django.contrib.auth.forms import PasswordChangeForm, PasswordResetForm, SetPasswordForm
 from django.contrib.auth import get_user_model
+from django.contrib.auth.password_validation import password_validators_help_text_html
 
 class LoginForm(forms.Form):
-    username = forms.CharField(max_length=100, label="نام کاربری")
-    password = forms.CharField(max_length=128, label = "گذرواژه")
+    username = forms.CharField(max_length=100, label="نام کاربری", widget=forms.TextInput())
+    password = forms.CharField(max_length=128, label = "گذرواژه", widget=forms.PasswordInput(attrs={"class":"password-input", "autocomplete":"current-password"}))
     
 class RegisterForm(forms.ModelForm):
-    password = forms.CharField(label = "گذرواژه", widget=forms.PasswordInput())
-    confirm_password = forms.CharField(label="تکرار گذرواژه", widget=forms.PasswordInput())
+    password = forms.CharField(label = "گذرواژه", help_text=password_validators_help_text_html(), widget=forms.PasswordInput(attrs={"class":"register-password-input", "autocomplete":"new-password"}))
+    confirm_password = forms.CharField(label="تکرار گذرواژه", widget=forms.PasswordInput(attrs={"class":"register-password-input", "autocomplete":"new=password"}))
     
     class Meta:
         model = MyUser
@@ -57,8 +58,8 @@ class RegisterForm(forms.ModelForm):
     
 
 class PasswordResetUsernameForm(PasswordResetForm):
-    email = forms.EmailField(required=False, widget=forms.HiddenInput())
-    username = forms.CharField(max_length=150, label="نام کاربری", widget=forms.TextInput(attrs={"placeholder":"نام کاربری خودرا وارد کنید"}))
+    email = None
+    username = forms.CharField(max_length=150, label="نام کاربری", widget=forms.TextInput(attrs={"placeholder":"نام کاربری خودرا وارد کنید", "autocomplete":"username"}))
     
     def clean(self):
         cleaned_data = super().clean()
@@ -102,7 +103,8 @@ class EmailVerificationForm(forms.Form):
     
     
 class ProfileForm(forms.ModelForm):
-    profile_picture = forms.ImageField(required=False, validators=[FileExtensionValidator(allowed_extensions=["jpg","jpeg","png","webp"])], label="تصویر پروفایل")
+    profile_picture = forms.ImageField(required=False, validators=[FileExtensionValidator(allowed_extensions=["jpg","jpeg","png","webp"])], label="تصویر پروفایل", widget=forms.FileInput())
+    reset_profile_picture = forms.BooleanField(required=False, label="بازگردانی تصویر پیشفرض")
     
     class Meta:
         model = MyUser
@@ -129,6 +131,17 @@ class ProfileForm(forms.ModelForm):
             raise forms.ValidationError("حجم تصویر نباید بیشتر از 5 مگابایت باشد")
         
         return image
+    
+    def clean(self):
+        cleaned_data = super().clean()
+        
+        image = self.files.get("profile_picture")
+        reset = cleaned_data.get("reset_profile_picture")
+        
+        if image and reset:
+            raise forms.ValidationError("نمی توانید همزمان تصویر جدید انتخاب کنید و تصویر پیشفرض را بازگردانید.")
+        
+        return cleaned_data
     
 class EmailChangeForm(forms.Form):
     current_password = forms.CharField(label="کذرواژه فعلی", widget=forms.PasswordInput(attrs={"placeholder":"گذرواژه فعلی خود را وارد کنید", "autocomplete":"current-password"}))
@@ -169,3 +182,37 @@ class EmailChangeVerificationForm(forms.Form):
             raise forms.ValidationError("کد تایید باید فقط شامل اعداد باشد.")
         
         return code
+    
+    
+class UnverifiedEmailChangeForm(forms.Form):
+    new_email = forms.EmailField(label="ایمیل جدید", max_length=254, widget=forms.EmailInput(attrs={"placeholder":"ایمیل جدید خود را وارد کنید.", "autocomplete":"email"}))
+    
+    def clean_new_email(self):
+        new_email = self.cleaned_data["new_email"].strip().lower()
+        
+        if MyUser.objects.filter(email__iexact=new_email).exists():
+            raise forms.ValidationError("این ایمیل قبلا برای یک حساب کاربری ثبت شده است.")
+        
+        return new_email
+    
+
+class CustomSetPasswordForm(SetPasswordForm):
+    
+    def __init__(self, user, *args, **kwargs):
+        super().__init__(user, *args, **kwargs)
+        
+        self.fields["new_password2"].label = "تأیید گذرواژه جدید"
+        self.fields["new_password2"].help_text = (
+            "برای تأیید، همان گذرواژه جدید را دوباره وارد کنید."
+        )
+        
+        
+class CustomPasswordChangeForm(PasswordChangeForm):
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+
+        self.fields["new_password2"].label = "تأیید گذرواژه جدید"
+        self.fields["new_password2"].help_text = (
+            "برای تأیید، همان گذرواژه جدید را دوباره وارد کنید."
+        )

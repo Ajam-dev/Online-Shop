@@ -1,0 +1,123 @@
+{% load static %}
+
+<div class="top-header">
+    <div class="container">
+        <div class="top-header-inner">
+
+            <div class="top-header-right">
+                <span class="top-header-item">
+                    <span class="top-header-icon">🎁</span>
+                    خرید مطمئن، تجربه‌ای لذت‌بخش
+                </span>
+            </div>
+
+            <div class="top-header-left">
+                <span class="top-header-item">
+                    <span class="top-header-icon">🚚</span>
+                    ارسال سریع به سراسر کشور
+                </span>
+
+                <span class="top-header-divider"></span>
+
+                <span class="top-header-item">
+                    <span class="top-header-icon">🎧</span>
+                    پشتیبانی ۲۴/۷
+                </span>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<nav class="main-navbar">
+    <div class="container">
+
+        <div class="main-navbar-inner">
+
+            <a href="{% url 'home' %}" class="store-brand">
+                <span class="brand-icon">
+                    <img 
+                        src="{% static 'images/logo-site.png' %}" 
+                        alt=""
+                    >
+                </span>
+                <span>فروشگاه آنلاین</span>
+            </a>
+
+            <button
+                class="navbar-menu-toggle"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="باز کردن منو"
+            >
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="navbar-content collapse" id="mainNavbar">
+
+                
+                <ul class="navbar-links">
+                    <li>
+                        <a class="{% if request.resolver_match.url_name == 'home' %}active{% endif %}" href="{% url 'home' %}">صفحه اصلی</a>
+                    </li>
+                    <li>
+                        <a class="{% if request.resolver_match.namespace == 'products' %}active{% endif %}" href="{% url 'products:product_list' %}">محصولات</a>
+                    </li>
+                    <li>
+                        <a class="{% if request.resolver_match.namespace == 'cart' %}active{% endif %}" href="{% url 'cart:cart_detail' %}">سبد خرید</a>
+                    </li>
+                </ul>
+                
+                <form class="header-search" method="get" action="{% url 'products:product_list' %}">
+                    <input
+                        type="search"
+                        name="q"
+                        placeholder="جستجوی محصولات..."
+                        aria-label="جستجوی محصولات"
+                    >
+                    <button type="submit" aria-label="جستجو">
+                        🔍
+                    </button>
+                </form>
+
+                <div class="header-actions">
+
+                        <a href="{% url 'cart:cart_detail' %}" class="header-action-link {% if request.resolver_match.namespase == 'cart' or request.resolver_match.namespace == 'orders' or request.resolver_match.namespace == 'payments' %}active{% endif %}" aria-label="سبد خرید">
+                            🛒
+                        </a>
+    
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'accounts:profile' %}" class="header-action-link {% if request.resolver_match.namespace == 'accounts' %}active{% endif %}" aria-label="حساب کاربری">
+                                <img 
+                                    src="{{ user.profile_picture.url }}" 
+                                    alt="تصویر پروفایل"
+                                    class="header-profile-image"
+                                >
+                            </a>
+    
+                            <form method="post" action="{% url 'accounts:logout' %}">
+                                {% csrf_token %}
+                                <button type="submit" class="header-logout-button">خروج</button>
+                            </form>
+                        {% else %}
+                            <a href="{% url 'accounts:login' %}" class="header-login-button">
+                                ورود
+                            </a>
+    
+                            <a href="{% url 'accounts:register' %}" class="header-register-button">
+                                ثبت‌نام
+                            </a>
+                        {% endif %}
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+</nav>

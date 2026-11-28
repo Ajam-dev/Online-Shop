@@ -1,0 +1,54 @@
+<footer class="site-footer mt-5">
+    <div class="container py-5">
+        <div class="row g-4">
+
+            <div class="col-12 col-md-5">
+                <h5 class="footer-title">فروشگاه آنلاین</h5>
+                <p  class="footer-description">
+                    تجربه ای ساده و مطمئن برای خرید آنلاین
+                    محصولات مورد نیاز خود را به آسانی پیدا و خریداری کنید
+                </p>
+            </div>
+
+            <div class="col-6 col-md-3">
+                <h6 class="footer-title">دسترسی سریع</h6>
+                
+                <ul class="footer-links">
+                    <li>
+                        <a href="{% url 'products:product_list' %}">محصولات</a>
+                    </li>
+                    <li>
+                        <a href="{% url 'cart:cart_detail' %}">سبد خرید</a>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="col-6 col-md-4">
+                <h6 class="footer-title">حساب کاربری</h6>
+
+                <ul class="footer-links">
+                    {% if user.is_authenticated %}
+                        <li>
+                            <a href="{% url 'accounts:profile' %}">پروفایل من</a>
+                        </li>
+                    {% else %}
+                        <li>
+                            <a href="{% url 'accounts:login' %}">ورود به حساب</a>
+                        </li>
+                        <li>
+                            <a href="{% url 'accounts:register' %}">ثبت نام</a>
+                        </li>
+                    {% endif %}
+                </ul>
+            </div>
+
+        </div>
+
+        <hr class="footer-divider">
+
+        <div class="text-center footer-copyright">
+            © {% now "Y" %} فروشگاه آنلاین - تمامی حقوق محفوظ است.
+        </div>
+
+    </div>
+</footer>
